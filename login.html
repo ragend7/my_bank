@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | MyBank</title>
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body class="min-h-screen flex items-center justify-center bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-600">
+
+  <!-- Card -->
+  <div class="bg-white w-full max-w-md p-8 rounded-2xl shadow-xl text-center">
+    
+    <!-- Logo -->
+    <div class="flex justify-center mb-4">
+      <img src="https://imgs.search.brave.com/rWW5Zt4EPFf-p9hk69q38R0yQqCOSbmy4PEd8GdRz0o/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly93d3cu/cG5nYWxsLmNvbS93/cC1jb250ZW50L3Vw/bG9hZHMvMS9CYW5r/LVBORy5wbmc" 
+           alt="Bank Logo" class="w-16 h-16">
+    </div>
+
+    <h2 class="text-2xl font-bold text-gray-800 mb-6">Welcome to MyBank</h2>
+
+    <!-- Form -->
+    <form class="space-y-5">
+      <div class="relative">
+        <i class="fa-solid fa-id-card absolute left-3 top-3 text-gray-400"></i>
+        <input type="text" placeholder="Account Number" required
+               class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+      </div>
+      <div class="relative">
+        <i class="fa-solid fa-lock absolute left-3 top-3 text-gray-400"></i>
+        <input type="password" placeholder="Password" required
+               class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+      </div>
+      <button type="submit" 
+              class="w-full py-3 bg-blue-600 text-white font-semibold rounded-lg shadow-md hover:bg-blue-700 transition">
+        Login
+      </button>
+    </form>
+
+    <!-- Links -->
+    <div class="mt-6 text-sm text-gray-600">
+      <a href="#" class="hover:underline">Forgot password?</a> 
+      <span class="mx-2">|</span>
+      <a href="#" class="text-blue-600 font-medium hover:underline">Sign up</a>
+    </div>
+  </div>
+
+  <!-- Script (same logic, just kept for functionality) -->
+  <script>
+  document.addEventListener('DOMContentLoaded', function() {
+      const form = document.querySelector('form');
+      const forgotLink = document.querySelector('a');
+
+      try {
+          const storedUsers = localStorage.getItem('bankUsers');
+          if (storedUsers) {
+              window.bankUsers = JSON.parse(storedUsers);
+          }
+      } catch(e) {
+          console.log('localStorage not available');
+      }
+
+      if (!window.bankUsers) {
+          window.bankUsers = [];
+      }
+
+      form.addEventListener('submit', function(e) {
+          e.preventDefault();
+          
+          const inputs = form.querySelectorAll('input');
+          const accountNumber = inputs[0].value.trim();
+          const password = inputs[1].value.trim();
+
+          if (!accountNumber || !password) {
+              alert('Please fill in all fields');
+              return;
+          }
+
+          const user = window.bankUsers.find(u => 
+              u.accountNumber === accountNumber && u.password === password
+          );
+
+          if (user) {
+              window.currentUser = user;
+              try {
+                  localStorage.setItem('currentUser', JSON.stringify(user));
+              } catch(e) {
+                  console.log('localStorage not available for current user');
+              }
+              
+              alert('Login successful! Redirecting...');
+              setTimeout(() => {
+                  window.location.href = './page.html';
+              }, 1000);
+          } else {
+              alert('Invalid account number or password');
+          }
+      });
+
+      if (forgotLink) {
+          forgotLink.addEventListener('click', function(e) {
+              e.preventDefault();
+              const accountNumber = prompt('Enter your account number:');
+              
+              if (accountNumber) {
+                  const user = window.bankUsers.find(u => u.accountNumber === accountNumber);
+                  
+                  if (user) {
+                      alert(`Your password is: ${user.password}`);
+                  } else {
+                      alert('Account number not found');
+                  }
+              }
+          });
+      }
+  });
+  </script>
+</body>
+</html>

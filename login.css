@@ -1,0 +1,92 @@
+body {
+  font-family: 'Poppins', sans-serif;
+  background: #e0e5ec;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+}
+
+/* Neumorphism Card */
+.container {
+  background: #e0e5ec;
+  padding: 40px;
+  border-radius: 20px;
+  box-shadow: 10px 10px 20px #c9ced6,
+              -10px -10px 20px #ffffff;
+  width: 350px;
+  text-align: center;
+}
+
+/* Logo */
+.logo {
+  background: #e0e5ec;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  margin: 0 auto 20px auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 8px 8px 15px #c9ced6,
+              inset -8px -8px 15px #ffffff;
+}
+
+.logo img {
+  width: 50px;
+  height: 50px;
+}
+
+/* Title */
+h2 {
+  font-size: 22px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 25px;
+}
+
+/* Input Fields */
+form input {
+  width: 100%;
+  padding: 15px;
+  margin: 12px 0;
+  border: none;
+  outline: none;
+  border-radius: 30px;
+  background: #e0e5ec;
+  box-shadow: inset 5px 5px 10px #c9ced6,
+              inset -5px -5px 10px #ffffff;
+  font-size: 15px;
+  color: #333;
+}
+
+/* Button */
+form button {
+  width: 100%;
+  padding: 15px;
+  margin-top: 20px;
+  border: none;
+  border-radius: 30px;
+  background: linear-gradient(145deg, #00aaff, #0099e6);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 4px 4px 10px #c9ced6,
+              -4px -4px 10px #ffffff;
+  transition: 0.2s ease;
+}
+
+form button:hover {
+  background: linear-gradient(145deg, #0099e6, #00aaff);
+}
+
+/* Sign In */
+.signin {
+  display: block;
+  margin-top: 20px;
+  font-size: 14px;
+  text-decoration: none;
+  color: #007acc;
+}

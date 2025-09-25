@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register | MyBank</title>
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body class="min-h-screen flex items-center justify-center bg-gradient-to-r from-green-400 via-blue-500 to-indigo-600">
+
+  <!-- Card -->
+  <div class="bg-white w-full max-w-md p-8 rounded-2xl shadow-xl text-center">
+    
+    <!-- Logo -->
+    <div class="flex justify-center mb-4">
+      <img src="https://imgs.search.brave.com/rWW5Zt4EPFf-p9hk69q38R0yQqCOSbmy4PEd8GdRz0o/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly93d3cu/cG5nYWxsLmNvbS93/cC1jb250ZW50L3Vw/bG9hZHMvMS9CYW5r/LVBORy5wbmc" 
+           alt="Bank Logo" class="w-16 h-16">
+    </div>
+
+    <h2 class="text-2xl font-bold text-gray-800 mb-6">Create Your Account</h2>
+
+    <!-- Form -->
+    <form class="space-y-5">
+      <div class="relative">
+        <i class="fa-solid fa-user absolute left-3 top-3 text-gray-400"></i>
+        <input type="text" placeholder="Username" required
+               class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
+      </div>
+      <div class="relative">
+        <i class="fa-solid fa-id-card absolute left-3 top-3 text-gray-400"></i>
+        <input type="text" placeholder="Account Number" required
+               class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
+      </div>
+      <div class="relative">
+        <i class="fa-solid fa-lock absolute left-3 top-3 text-gray-400"></i>
+        <input type="password" placeholder="Password" required
+               class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
+      </div>
+      <button type="submit" 
+              class="w-full py-3 bg-green-600 text-white font-semibold rounded-lg shadow-md hover:bg-green-700 transition">
+        Register
+      </button>
+    </form>
+
+    <!-- Links -->
+    <div class="mt-6 text-sm text-gray-600">
+      Already have an account? 
+      <a href="./login.html" class="text-blue-600 font-medium hover:underline">Sign in</a>
+    </div>
+  </div>
+
+  <!-- Script (your same logic, just kept for functionality) -->
+  <script>
+  document.addEventListener('DOMContentLoaded', function() {
+      const form = document.querySelector('form');
+      const signinLink = document.querySelector('.signin');
+
+      if (!window.bankUsers) {
+          window.bankUsers = [];
+      }
+
+      form.addEventListener('submit', function(e) {
+          e.preventDefault();
+          
+          const inputs = form.querySelectorAll('input');
+          const username = inputs[0].value.trim();
+          const accountNumber = inputs[1].value.trim();
+          const password = inputs[2].value.trim();
+
+          const existingUser = window.bankUsers.find(user => 
+              user.username === username || user.accountNumber === accountNumber
+          );
+
+          if (existingUser) {
+              alert('Username or account number already exists');
+              return;
+          }
+
+          const newUser = {
+              id: Date.now(),
+              username: username,
+              accountNumber: accountNumber,
+              password: password,
+              balance: 1000,
+              transactions: [{
+                  type: 'initial',
+                  amount: 1000,
+                  date: new Date().toISOString(),
+                  balance: 1000
+              }]
+          };
+
+          window.bankUsers.push(newUser);
+
+          try {
+              localStorage.setItem('bankUsers', JSON.stringify(window.bankUsers));
+          } catch(e) {
+              console.log('localStorage not available, using memory storage');
+          }
+
+          alert('Registration successful!');
+          
+          setTimeout(() => {
+              window.location.href = './login.html';
+          }, 2000);
+      });
+  });
+  </script>
+</body>
+</html>

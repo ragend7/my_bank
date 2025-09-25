@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Online Banking Services</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background: linear-gradient(135deg, #4facfe, #00f2fe);
+      min-height: 100vh;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    .navbar-brand {
+      font-weight: bold;
+      font-size: 1.3rem;
+    }
+
+    .welcome-card {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+      padding: 20px;
+      margin-top: 20px;
+      text-align: center;
+    }
+
+    .welcome-card h2 {
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      font-size: 1.8rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      color: #333;
+    }
+
+    .card-form {
+      border-radius: 12px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.1);
+      transition: transform 0.3s ease;
+    }
+
+    .card-form:hover {
+      transform: translateY(-5px);
+    }
+
+    .btn-banking {
+      font-weight: 600;
+      border-radius: 8px;
+      padding: 12px;
+    }
+
+    .transaction-table {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.1);
+      margin-top: 30px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <div class="container-fluid px-4">
+      <a class="navbar-brand" href="#">BankPortal</a>
+      <div class="collapse navbar-collapse">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item">
+            <a class="nav-link" href="#" id="logoutBtn">Logout</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Welcome Card -->
+  <div class="container">
+    <div class="welcome-card">
+      <h2 id="welcomeUser">Welcome, User</h2>
+      <p class="lead mb-0">Balance: <span class="fw-bold text-success" id="balance">₹0.00</span></p>
+    </div>
+
+    <!-- Banking Forms -->
+    <div class="row mt-4">
+      <!-- Deposit -->
+      <div class="col-md-6 mb-4">
+        <div class="card card-form">
+          <div class="card-body">
+            <h3 class="section-title text-center">Deposit</h3>
+            <form id="depositForm">
+              <input type="number" class="form-control mb-3" placeholder="Enter Amount" required>
+              <button type="submit" class="btn btn-success w-100 btn-banking">Deposit</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Withdraw -->
+      <div class="col-md-6 mb-4">
+        <div class="card card-form">
+          <div class="card-body">
+            <h3 class="section-title text-center">Withdraw</h3>
+            <form id="withdrawForm">
+              <input type="number" class="form-control mb-3" placeholder="Enter Amount" required>
+              <button type="submit" class="btn btn-danger w-100 btn-banking">Withdraw</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Transaction History -->
+    <div class="transaction-table">
+      <h3 class="mb-3">Transaction History</h3>
+      <table class="table table-striped">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Type</th>
+            <th>Amount</th>
+            <th>Balance</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody id="transactionHistory">
+          <tr><td colspan="5" class="text-center">No transactions yet.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Script -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const user = JSON.parse(localStorage.getItem('currentUser'));
+      let users = JSON.parse(localStorage.getItem('bankUsers')) || [];
+
+      if (!user) {
+        alert('Please login first');
+        window.location.href = './login.html';
+        return;
+      }
+
+      document.getElementById('welcomeUser').textContent = `Welcome, ${user.username}`;
+      document.getElementById('balance').textContent = `₹${user.balance.toFixed(2)}`;
+
+      const updateStorage = () => {
+        localStorage.setItem('bankUsers', JSON.stringify(users));
+        localStorage.setItem('currentUser', JSON.stringify(user));
+        document.getElementById('balance').textContent = `₹${user.balance.toFixed(2)}`;
+        loadTransactions();
+      };
+
+      const loadTransactions = () => {
+        const tbody = document.getElementById('transactionHistory');
+        tbody.innerHTML = '';
+        if (!user.transactions || user.transactions.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="5" class="text-center">No transactions yet.</td></tr>';
+          return;
+        }
+        user.transactions.slice().reverse().forEach((t, i) => {
+          const row = `<tr>
+            <td>${i+1}</td>
+            <td>${t.type}</td>
+            <td>₹${t.amount.toFixed(2)}</td>
+            <td>₹${t.balance.toFixed(2)}</td>
+            <td>${new Date(t.date).toLocaleString()}</td>
+          </tr>`;
+          tbody.innerHTML += row;
+        });
+      };
+
+      // Deposit
+      document.getElementById('depositForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const amount = parseFloat(e.target.querySelector('input').value);
+        if (amount > 0) {
+          user.balance += amount;
+          user.transactions.push({type: 'Deposit', amount, balance: user.balance, date: new Date()});
+          users = users.map(u => u.id === user.id ? user : u);
+          updateStorage();
+        }
+        e.target.reset();
+      });
+
+      // Withdraw
+      document.getElementById('withdrawForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const amount = parseFloat(e.target.querySelector('input').value);
+        if (amount > 0 && amount <= user.balance) {
+          user.balance -= amount;
+          user.transactions.push({type: 'Withdraw', amount, balance: user.balance, date: new Date()});
+          users = users.map(u => u.id === user.id ? user : u);
+          updateStorage();
+        } else {
+          alert('Invalid or insufficient funds');
+        }
+        e.target.reset();
+      });
+
+      // Load transaction history initially
+      loadTransactions();
+
+      // Logout
+      document.getElementById('logoutBtn').addEventListener('click', e => {
+        e.preventDefault();
+        localStorage.removeItem('currentUser');
+        window.location.href = './login.html';
+      });
+    });
+  </script>
+</body>
+</html>
